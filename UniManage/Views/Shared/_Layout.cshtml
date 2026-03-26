@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - UniManage</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #080b14;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.05);
+            --blue-accent: #3b82f6;
+            --purple-accent: #8b5cf6;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-dark);
+            color: #e2e8f0;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .glass {
+            background: var(--glass);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+        }
+
+        .sidebar {
+            width: 280px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            z-index: 100;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .top-nav {
+            height: 80px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            background: rgba(8, 11, 20, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 90;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            color: #94a3b8;
+            text-decoration: none;
+            transition: all 0.3s;
+            margin-bottom: 0.5rem;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--blue-accent);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .logo-text {
+            font-weight: 700;
+            font-size: 1.25rem;
+            background: linear-gradient(to right, var(--blue-accent), var(--purple-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .content-area {
+            padding: 2rem;
+            flex: 1;
+            position: relative;
+        }
+
+        .mesh-gradient {
+            position: fixed;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            filter: blur(120px);
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.15;
+        }
+
+        .mesh-1 { top: -100px; right: -100px; background: var(--blue-accent); }
+        .mesh-2 { bottom: -100px; left: -100px; background: var(--purple-accent); }
+
+        .btn-primary-custom {
+            background: linear-gradient(to right, var(--blue-accent), var(--purple-accent));
+            border: none;
+            border-radius: 0.75rem;
+            padding: 0.6rem 1.25rem;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .card-custom {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="mesh-gradient mesh-1"></div>
+    <div class="mesh-gradient mesh-2"></div>
+
+    <aside class="sidebar glass">
+        <div class="d-flex align-items-center gap-3 mb-5 px-3">
+            <div style="width: 35px; height: 35px; background: #3b82f6; border-radius: 8px;" class="d-flex align-items-center justify-content-center">
+                <i class="bi bi-mortarboard-fill text-white"></i>
+            </div>
+            <span class="logo-text">UniManage</span>
+        </div>
+
+        <nav>
+            <a href="/" class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+                <i class="bi bi-grid-fill"></i>
+                <span>Dashboard</span>
+            </a>
+
+            @if (User.IsInRole("admin"))
+            {
+                <a href="/Admin/Classrooms" class="nav-link">
+                    <i class="bi bi-mortarboard"></i>
+                    <span>Classrooms</span>
+                </a>
+                <a href="/Admin/Courses" class="nav-link">
+                    <i class="bi bi-book"></i>
+                    <span>Courses</span>
+                </a>
+                 <a href="/Admin/Users" class="nav-link">
+                    <i class="bi bi-people"></i>
+                    <span>Users</span>
+                </a>
+            }
+            else if (User.IsInRole("lecturer"))
+            {
+                <a href="/Lecturer/Courses" class="nav-link">
+                    <i class="bi bi-journal-text"></i>
+                    <span>Teaching</span>
+                </a>
+                <a href="/Assignments" class="nav-link">
+                    <i class="bi bi-file-earmark-plus"></i>
+                    <span>Arrangement</span>
+                </a>
+            }
+            else // Student
+            {
+                <a href="/Courses" class="nav-link">
+                    <i class="bi bi-book-half"></i>
+                    <span>My Courses</span>
+                </a>
+                <a href="/Assignments" class="nav-link">
+                    <i class="bi bi-file-earmark-check"></i>
+                    <span>Assignments</span>
+                </a>
+            }
+
+            <a href="/Messages" class="nav-link">
+                <i class="bi bi-chat-dots"></i>
+                <span>Messages</span>
+            </a>
+        </nav>
+
+        <div style="position: absolute; bottom: 1.5rem; width: calc(100% - 3rem);">
+            <hr style="border-color: var(--border);">
+            <form asp-controller="Account" asp-action="Logout" method="post" id="logoutForm">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="nav-link text-danger border-0 bg-transparent w-100 text-start">
+                    <i class="bi bi-box-arrow-right"></i>
+                    <span>Logout</span>
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <div class="main-content">
+        <header class="top-nav glass">
+            <div class="d-flex align-items-center gap-3">
+                <div class="input-group" style="width: 300px;">
+                    <span class="input-group-text bg-transparent border-0 text-muted">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text" class="form-control bg-transparent border-0 text-white shadow-none" placeholder="Search everything...">
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-4">
+                <button class="btn btn-link text-muted p-0 position-relative">
+                    <i class="bi bi-bell fs-5"></i>
+                    <span class="position-absolute top-1 start-1 translate-middle p-1 bg-primary border border-dark rounded-circle" style="width: 8px; height: 8px;"></span>
+                </button>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-end d-none d-sm-block">
+                        <p class="m-0 fw-bold small">@(User.Identity.Name ?? "Guest")</p>
+                        <p class="m-0 text-primary uppercase tracking-widest" style="font-size: 0.65rem; font-weight: 700;">@(User.Claims.FirstOrDefault(c => c.Type == System.Security.Claims.ClaimTypes.Role)?.Value.ToUpper())</p>
+                    </div>
+                    <div class="rounded-3 bg-gradient d-flex align-items-center justify-content-center text-white fw-bold" 
+                         style="width: 40px; height: 40px; background: linear-gradient(45deg, #3b82f6, #8b5cf6); border: 2px solid rgba(255,255,255,0.1); font-size: 1.2rem;">
+                        @(User.Identity.Name?[0].ToString().ToUpper() ?? "U")
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main role="main" class="content-area">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

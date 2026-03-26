@@ -1,0 +1,69 @@
+@model IEnumerable<UniManage.Models.Assignment>
+
+@{
+    ViewData["Title"] = "Assignments";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <div>
+            <h2 class="fw-bold m-0 mt-2">Available Assignments</h2>
+            <p class="text-muted">Manage and track your coursework progress</p>
+        </div>
+        <a asp-action="Create" class="btn btn-primary-custom">
+            <i class="bi bi-plus-lg me-2"></i>Create New
+        </a>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card-custom text-center py-5">
+            <div class="fs-1 text-muted opacity-25 mb-3">
+                <i class="bi bi-file-earmark-text"></i>
+            </div>
+            <h4 class="text-muted">No assignments found</h4>
+            <p class="text-muted small">You haven't been assigned any work yet or none have been created.</p>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col-md-6 col-lg-4">
+                    <div class="card-custom h-100 d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <span class="badge bg-primary-subtle text-primary px-3 py-2 rounded-pill small">
+                                @item.Course?.Title
+                            </span>
+                            <div class="dropdown">
+                                <button class="btn btn-link text-muted p-0" data-bs-toggle="dropdown">
+                                    <i class="bi bi-three-dots-vertical"></i>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-dark">
+                                    <li><a class="dropdown-item" asp-action="Details" asp-route-id="@item.Id">View Details</a></li>
+                                    <li><a class="dropdown-item" asp-action="Edit" asp-route-id="@item.Id">Edit</a></li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold mb-2">@item.Title</h5>
+                        <p class="text-muted small mb-4 flex-grow-1">
+                            @(item.Description.Length > 100 ? item.Description.Substring(0, 97) + "..." : item.Description)
+                        </p>
+
+                        <div class="mt-auto border-top border-white-5 pt-3">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="@(item.Deadline < DateTime.Now ? "text-danger" : "text-muted") small">
+                                    <i class="bi bi-calendar-event me-2"></i>
+                                    Due: @item.Deadline.ToString("MMM dd, yyyy")
+                                </span>
+                                <span class="fw-bold text-primary">@item.Points pts</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

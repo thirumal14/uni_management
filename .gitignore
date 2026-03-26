@@ -7,3 +7,15 @@ dist
 **/data
 backend/tmp_token
 frontend/dist
+
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.sln.docstates
+*.db-shm
+*.db-wal
+UniManage/bin/
+UniManage/obj/
